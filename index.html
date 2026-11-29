@@ -2219,6 +2219,47 @@
 
     // تشغيل التطبيق عند اكتمال تحميل الصفحة
     window.addEventListener('DOMContentLoaded', initApp);
+
+    // ==================== تفعيل العمل أوفلاين 100% بعد أول زيارة (Inline Service Worker) ====================
+    (function setupOfflineSupport() {
+      if (!('serviceWorker' in navigator)) return;
+      if (window.location.protocol !== 'https:' && window.location.hostname !== 'localhost') return;
+
+      const swCode = `
+        const CACHE_NAME = 'building-dir-offline-v1';
+        self.addEventListener('install', (event) => {
+          self.skipWaiting();
+          event.waitUntil(
+            caches.open(CACHE_NAME).then((cache) => cache.addAll([self.registration.scope]))
+          );
+        });
+        self.addEventListener('activate', (event) => {
+          event.waitUntil(self.clients.claim());
+        });
+        self.addEventListener('fetch', (event) => {
+          if (event.request.method !== 'GET') return;
+          event.respondWith(
+            fetch(event.request)
+              .then((networkRes) => {
+                if (networkRes && networkRes.status === 200) {
+                  const resClone = networkRes.clone();
+                  caches.open(CACHE_NAME).then((cache) => cache.put(event.request, resClone));
+                }
+                return networkRes;
+              })
+              .catch(() => caches.match(event.request, { ignoreSearch: true }))
+          );
+        });
+      `;
+
+      try {
+        const blob = new Blob([swCode], { type: 'application/javascript' });
+        const swUrl = URL.createObjectURL(blob);
+        navigator.serviceWorker.register(swUrl).catch(() => {});
+      } catch (e) {
+        // تجاهل بصمت في بيئات المعاينة المقيدة
+      }
+    })();
   </script>
 </body>
 </html>
