@@ -1,0 +1,2193 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="دليل المبنى" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f172a'/%3E%3Crect x='18' y='12' width='28' height='40' rx='4' fill='%23f59e0b'/%3E%3Crect x='24' y='18' width='6' height='6' rx='1' fill='%230f172a'/%3E%3Crect x='34' y='18' width='6' height='6' rx='1' fill='%230f172a'/%3E%3Crect x='24' y='28' width='6' height='6' rx='1' fill='%230f172a'/%3E%3Crect x='34' y='28' width='6' height='6' rx='1' fill='%230f172a'/%3E%3Crect x='28' y='40' width='8' height='12' rx='1' fill='%230f172a'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230f172a'/%3E%3Crect x='18' y='12' width='28' height='40' rx='4' fill='%23f59e0b'/%3E%3Crect x='24' y='18' width='6' height='6' rx='1' fill='%230f172a'/%3E%3Crect x='34' y='18' width='6' height='6' rx='1' fill='%230f172a'/%3E%3Crect x='24' y='28' width='6' height='6' rx='1' fill='%230f172a'/%3E%3Crect x='34' y='28' width='6' height='6' rx='1' fill='%230f172a'/%3E%3Crect x='28' y='40' width='8' height='12' rx='1' fill='%230f172a'/%3E%3C/svg%3E" />
+  <title>دليل المبنى الإداري التفاعلي - توزيع المراسلات</title>
+  <!-- خط عربي أنيق مع بدائل محلية للعمل أوفلاين بسلاسة -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'Segoe UI', 'Tahoma', 'Arial', 'sans-serif'],
+          },
+          keyframes: {
+            pulseRing: {
+              '0%, 100%': { transform: 'scale(1)', boxShadow: '0 0 0 0 rgba(245, 158, 11, 0.85)' },
+              '50%': { transform: 'scale(1.04)', boxShadow: '0 0 0 10px rgba(245, 158, 11, 0)' },
+            },
+            slideUp: {
+              '0%': { transform: 'translateY(100%)', opacity: '0' },
+              '100%': { transform: 'translateY(0)', opacity: '1' },
+            }
+          },
+          animation: {
+            'pulse-ring': 'pulseRing 1.4s infinite ease-in-out',
+            'slide-up': 'slideUp 0.22s ease-out forwards',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Cairo', 'Segoe UI', Tahoma, Arial, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      overscroll-behavior-y: contain;
+    }
+    /* إخفاء شريط التمرير الأفقي للأدوار مع بقاء التمرير فعالاً */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* تنسيق خلايا الشبكة */
+    .grid-cell {
+      min-height: 68px;
+      transition: transform 0.12s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+    .grid-cell:active {
+      transform: scale(0.97);
+    }
+    /* تأثير النبض للغرفة المستهدفة من البحث */
+    .highlighted-room {
+      animation: pulseRing 1.3s infinite ease-in-out !important;
+      outline: 3px solid #f59e0b !important;
+      z-index: 20;
+    }
+    /* حدود الجدران والأبواب للغرفة */
+    .side-wall-top    { border-top: 3.5px solid #1e293b !important; }
+    .side-wall-bottom { border-bottom: 3.5px solid #1e293b !important; }
+    .side-wall-right  { border-right: 3.5px solid #1e293b !important; }
+    .side-wall-left   { border-left: 3.5px solid #1e293b !important; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col pb-24 select-none">
+
+  <!-- الشريط العلوي الثابت: البحث السريع + وضع التعديل + الأدوار -->
+  <header class="sticky top-0 z-30 bg-slate-900 text-white shadow-lg">
+    <div class="max-w-3xl mx-auto px-3 pt-3 pb-2">
+      <!-- الصف الأول: العنوان + زر تبديل الوضع + النسخ الاحتياطي -->
+      <div class="flex items-center justify-between gap-2 mb-2.5">
+        <div class="flex items-center gap-2">
+          <div class="w-9 h-9 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center font-extrabold text-lg shadow">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-sm sm:text-base font-extrabold leading-tight">دليل المبنى الإداري</h1>
+            <p id="modeSubtitle" class="text-[11px] text-slate-300">وضع التصفح السريع والتوزيع</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <!-- زر تبديل الوضع (تصفح / تعديل) -->
+          <button id="toggleModeBtn" onclick="toggleEditMode()" class="px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition shadow-sm bg-slate-800 hover:bg-slate-700 text-amber-400 border border-slate-700">
+            <svg id="modeIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+            </svg>
+            <span id="modeBtnText">تعديل الخريطة</span>
+          </button>
+
+          <!-- زر الإعدادات والنسخ الاحتياطي -->
+          <button onclick="openBackupModal()" title="نسخ احتياطي وإعدادات" class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- الصف الثاني: شريط البحث الفوري + زر فرز القائمة -->
+      <div class="relative flex items-center gap-2">
+        <div class="relative flex-1">
+          <input
+            type="text"
+            id="globalSearchInput"
+            oninput="handleGlobalSearch(this.value)"
+            onfocus="handleGlobalSearch(this.value)"
+            placeholder="ابحث باسم موظف، إدارة، أو رقم غرفة..."
+            class="w-full bg-slate-800 text-white placeholder-slate-400 text-sm rounded-xl pr-9 pl-8 py-2.5 border border-slate-700 focus:outline-none focus:border-amber-400 focus:ring-1 focus:ring-amber-400"
+          />
+          <svg class="w-4 h-4 text-slate-400 absolute right-3 top-3 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+          <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute left-2.5 top-2.5 text-slate-400 hover:text-white p-0.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- زر فرز كشف أسماء -->
+        <button onclick="openBatchModal()" class="shrink-0 bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white px-3 py-2.5 rounded-xl text-xs font-bold flex items-center gap-1.5 shadow">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+          </svg>
+          <span>فرز كشف</span>
+        </button>
+
+        <!-- قائمة نتائج البحث الفورية -->
+        <div id="searchResultsDropdown" class="hidden absolute left-0 right-0 top-full mt-1.5 bg-white text-slate-900 rounded-2xl shadow-2xl border border-slate-200 max-h-80 overflow-y-auto z-50 divide-y divide-slate-100">
+          <!-- يتم تعبئتها ديناميكياً -->
+        </div>
+      </div>
+    </div>
+
+    <!-- الصف الثالث: شريط تبويبات الأدوار -->
+    <div class="bg-slate-800/90 border-t border-slate-700/80">
+      <div class="max-w-3xl mx-auto px-3 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar" id="floorTabsContainer">
+        <!-- تبويبات الأدوار تُحقن هنا -->
+      </div>
+    </div>
+  </header>
+
+  <!-- شريط أدوات وضع التصميم (يظهر فقط عند تفعيل وضع التعديل) -->
+  <div id="editToolbar" class="hidden bg-amber-50 border-b border-amber-200 text-amber-950">
+    <div class="max-w-3xl mx-auto px-3 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="flex items-center gap-1.5 font-bold">
+        <span class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-ping"></span>
+        <span>وضع التصميم نشط:</span>
+        <span class="font-normal text-amber-800">اضغط على أي مربع لإضافة أو تعديل غرفة</span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button id="toggleMultiSelectBtn" onclick="toggleMultiSelectMode()" class="px-2.5 py-1.5 rounded-lg bg-white border border-amber-300 text-amber-900 font-bold hover:bg-amber-100 flex items-center gap-1">
+          <span>☑️ تحديد متعدد</span>
+        </button>
+        <button onclick="openFloorSettingsModal()" class="px-2.5 py-1.5 rounded-lg bg-white border border-amber-300 text-amber-900 font-bold hover:bg-amber-100 flex items-center gap-1">
+          <span>⚙️ إعدادات الدور</span>
+        </button>
+        <button onclick="addNewFloor()" class="px-2.5 py-1.5 rounded-lg bg-amber-600 text-white font-bold hover:bg-amber-700 flex items-center gap-1">
+          <span>+ دور جديد</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- شريط التحكم في التحديد المتعدد ونقل المجموعة دفعة واحدة -->
+  <div id="multiSelectBanner" class="hidden bg-indigo-900 text-white px-3 py-2.5 text-xs font-bold shadow-md sticky top-[128px] z-20">
+    <div class="max-w-3xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="bg-amber-400 text-slate-950 px-2 py-0.5 rounded-full font-extrabold" id="selectedCountBadge">0 محدد</span>
+        <span id="multiSelectHintText" class="text-indigo-100">اضغط على الغرف لتحديدها ثم اختر اتجاه النقل</span>
+      </div>
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <button onclick="selectAllCellsInFloor()" class="px-2 py-1 rounded-lg bg-indigo-700 hover:bg-indigo-600 text-white text-[11px]">تحديد الكل</button>
+        <div class="flex items-center gap-1 bg-indigo-950/80 p-1 rounded-xl border border-indigo-700">
+          <button onclick="shiftSelectedCells(-1, 0)" title="تحريك لأعلى" class="px-2 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500">⬆️</button>
+          <button onclick="shiftSelectedCells(1, 0)" title="تحريك لأسفل" class="px-2 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500">⬇️</button>
+          <button onclick="shiftSelectedCells(0, -1)" title="تحريك لليمين" class="px-2 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500">➡️</button>
+          <button onclick="shiftSelectedCells(0, 1)" title="تحريك لليسار" class="px-2 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500">⬅️</button>
+        </div>
+        <button onclick="initiateGroupAnchorMove()" title="نقل بالضغط على مربع الوجهة" class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white">📍 نقل لمكان</button>
+        <button onclick="deleteSelectedCellsGroup()" title="مسح المحدد" class="px-2 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white">🗑️</button>
+        <button onclick="toggleMultiSelectMode(false)" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white">إنهاء</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- شريط تنبيه وضع نقل غرفة (يظهر عند اختيار نقل غرفة لخانة أخرى) -->
+  <div id="moveCellBanner" class="hidden bg-indigo-600 text-white px-3 py-2.5 text-xs font-bold shadow-md sticky top-[134px] z-20">
+    <div class="max-w-3xl mx-auto flex items-center justify-between gap-2">
+      <span>📍 اختر المربع الفارغ (أو أي مربع) لنقل الغرفة إليه...</span>
+      <button onclick="cancelMoveCell()" class="px-2.5 py-1 rounded-lg bg-white/20 hover:bg-white/30 text-white">إلغاء</button>
+    </div>
+  </div>
+
+  <!-- المحتوى الرئيسي: خريطة الدور التفاعلية -->
+  <main class="flex-1 max-w-3xl w-full mx-auto px-3 pt-3 pb-6">
+    <!-- معلومات سريعة عن الدور الحالي -->
+    <div class="flex items-center justify-between mb-2.5 px-1">
+      <div class="flex items-center gap-2">
+        <h2 id="currentFloorTitle" class="text-base font-extrabold text-slate-800">الدور الأول</h2>
+        <span id="currentFloorStats" class="text-xs bg-slate-200 text-slate-700 px-2 py-0.5 rounded-full font-semibold">4 غرف • 9 أفراد</span>
+      </div>
+      <div class="text-[11px] text-slate-500 font-semibold">
+        اضغط على الغرفة للتفاصيل
+      </div>
+    </div>
+
+    <!-- حاوية الشبكة التفاعلية -->
+    <div class="bg-white rounded-2xl p-2.5 sm:p-4 shadow-sm border border-slate-200/90">
+      <div id="floorGridContainer" class="grid gap-1.5 sm:gap-2.5 w-full">
+        <!-- خلايا الدور تُرسم هنا ديناميكياً -->
+      </div>
+    </div>
+
+    <!-- تلميح سريع أسفل الخريطة -->
+    <p id="mapHelperHint" class="text-center text-xs text-slate-400 mt-3">
+      اضغط على أي غرفة لعرض المتواجدين بداخلها وملاحظاتها
+    </p>
+  </main>
+
+  <!-- ==================== النوافذ المنبثقة (Modals & Bottom Sheets) ==================== -->
+
+  <!-- 1. نافذة عرض تفاصيل الغرفة (View Mode Bottom Sheet) -->
+  <div id="roomViewModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-[1px] flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="closeModalOnBackdrop(event, 'roomViewModal')">
+    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden animate-slide-up max-h-[88vh] flex flex-col">
+      <!-- مقبض السحب للموبايل -->
+      <div class="w-12 h-1.5 bg-slate-300 rounded-full mx-auto mt-3 mb-1 sm:hidden"></div>
+
+      <!-- رأس الكارت -->
+      <div id="viewRoomHeader" class="px-5 py-4 border-b border-slate-100 flex items-start justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2 mb-1">
+            <span id="viewRoomFloorBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">الدور الأول</span>
+            <span id="viewRoomCodeBadge" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800">101</span>
+          </div>
+          <h3 id="viewRoomTitle" class="text-xl font-extrabold text-slate-900 flex items-center gap-2">
+            <span id="viewRoomIcon">🏢</span>
+            <span id="viewRoomNameText">إدارة الحسابات</span>
+          </h3>
+          <p id="viewRoomNote" class="hidden text-xs text-slate-600 bg-amber-50 border border-amber-200/80 rounded-xl px-2.5 py-1.5 mt-2 font-semibold"></p>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button onclick="switchToEditCurrentRoom()" class="p-2 rounded-xl bg-amber-50 text-amber-700 hover:bg-amber-100 text-xs font-bold flex items-center gap-1" title="تعديل هذه الغرفة">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+            </svg>
+            <span>تعديل</span>
+          </button>
+          <button onclick="closeModal('roomViewModal')" class="p-2 rounded-xl bg-slate-100 text-slate-600 hover:bg-slate-200">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- قائمة الأفراد داخل الغرفة -->
+      <div class="p-5 overflow-y-auto flex-1">
+        <div class="flex items-center justify-between mb-3">
+          <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider">المتواجدون بالغرفة (<span id="viewRoomEmpCount">0</span>)</h4>
+        </div>
+        <div id="viewRoomEmployeesList" class="space-y-2.5">
+          <!-- قائمة الأفراد تُحقن هنا -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. نافذة تحرير/إضافة غرفة أو معلم (Edit Mode Modal) -->
+  <div id="roomEditModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-[1px] flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="closeModalOnBackdrop(event, 'roomEditModal')">
+    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden animate-slide-up max-h-[92vh] flex flex-col">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <h3 id="editModalTitle" class="text-base font-extrabold">تعديل بيانات المكان</h3>
+        <button onclick="closeModal('roomEditModal')" class="p-1.5 rounded-xl bg-slate-800 text-slate-300 hover:text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto flex-1 space-y-4">
+        <!-- اختيار أيقونة مرنة -->
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">اختر أيقونة للمكان (اختياري)</label>
+          <div class="flex flex-wrap gap-1.5" id="iconPickerContainer">
+            <!-- الأيقونات تُحقن ديناميكياً -->
+          </div>
+        </div>
+
+        <!-- اسم المكان والكود -->
+        <div class="grid grid-cols-3 gap-2.5">
+          <div class="col-span-2">
+            <label class="block text-xs font-bold text-slate-700 mb-1">اسم المكان / الغرفة *</label>
+            <input type="text" id="editRoomName" placeholder="مثال: السكرتارية، سلم، أرشيف..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold focus:outline-none focus:border-blue-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">رقم/كود (اختياري)</label>
+            <input type="text" id="editRoomCode" placeholder="مثال: 204" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold focus:outline-none focus:border-blue-500" />
+          </div>
+        </div>
+
+        <!-- دمج المربعات (العرض والارتفاع) + اللون -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 p-3 rounded-2xl border border-slate-200/80">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">دمج المربعات (حجم الغرفة)</label>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <span class="text-[10px] text-slate-500 font-bold block mb-0.5">العرض (أعمدة)</span>
+                <input type="number" id="editRoomColSpan" min="1" max="20" value="1" class="w-full rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs font-bold bg-white text-center" />
+              </div>
+              <div>
+                <span class="text-[10px] text-slate-500 font-bold block mb-0.5">الطول (صفوف)</span>
+                <input type="number" id="editRoomRowSpan" min="1" max="40" value="1" class="w-full rounded-xl border border-slate-300 px-2.5 py-1.5 text-xs font-bold bg-white text-center" />
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">لون الخلفية على الخريطة</label>
+            <div class="flex items-center flex-wrap gap-2 pt-1" id="roomColorSelector">
+              <button type="button" data-color="blue" onclick="selectRoomColor('blue')" title="أزرق" class="color-btn w-7 h-7 rounded-full bg-blue-500 ring-offset-2"></button>
+              <button type="button" data-color="emerald" onclick="selectRoomColor('emerald')" title="أخضر" class="color-btn w-7 h-7 rounded-full bg-emerald-500 ring-offset-2"></button>
+              <button type="button" data-color="amber" onclick="selectRoomColor('amber')" title="ذهبي" class="color-btn w-7 h-7 rounded-full bg-amber-500 ring-offset-2"></button>
+              <button type="button" data-color="purple" onclick="selectRoomColor('purple')" title="بنفسجي" class="color-btn w-7 h-7 rounded-full bg-purple-500 ring-offset-2"></button>
+              <button type="button" data-color="rose" onclick="selectRoomColor('rose')" title="أحمر" class="color-btn w-7 h-7 rounded-full bg-rose-500 ring-offset-2"></button>
+              <button type="button" data-color="cyan" onclick="selectRoomColor('cyan')" title="سماوي" class="color-btn w-7 h-7 rounded-full bg-cyan-500 ring-offset-2"></button>
+              <button type="button" data-color="slate" onclick="selectRoomColor('slate')" title="رمادي (سلم/ممر)" class="color-btn w-7 h-7 rounded-full bg-slate-500 ring-offset-2"></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ملاحظة سريعة على الغرفة -->
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">ملاحظة سريعة للغرفة (اختياري)</label>
+          <input type="text" id="editRoomNote" placeholder="مثال: الدخول من الباب الجانبي، أو خاص بالتأشيرات..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:border-blue-500" />
+        </div>
+
+        <!-- تحديد الأبواب والجدران المغلقة من كل جهة -->
+        <div class="bg-slate-50 p-3 rounded-2xl border border-slate-200/80">
+          <div class="flex items-center justify-between mb-2">
+            <label class="text-xs font-bold text-slate-700">اتجاه الباب والجدران المغلقة</label>
+            <span class="text-[10px] text-slate-500 font-semibold">اضغط للتبديل (عادي ← باب 🚪 ← مقفول 🧱)</span>
+          </div>
+          <div class="grid grid-cols-3 gap-1.5 max-w-[260px] mx-auto items-center justify-items-center">
+            <div></div>
+            <button type="button" id="sideBtn-top" onclick="cycleSideState('top')" class="w-full py-1.5 px-2 rounded-xl border text-[11px] font-bold transition text-center"></button>
+            <div></div>
+
+            <button type="button" id="sideBtn-right" onclick="cycleSideState('right')" class="w-full py-1.5 px-2 rounded-xl border text-[11px] font-bold transition text-center"></button>
+            <div class="w-full py-2 rounded-xl bg-white border border-slate-200 text-center text-[10px] font-extrabold text-slate-500">الغرفة</div>
+            <button type="button" id="sideBtn-left" onclick="cycleSideState('left')" class="w-full py-1.5 px-2 rounded-xl border text-[11px] font-bold transition text-center"></button>
+
+            <div></div>
+            <button type="button" id="sideBtn-bottom" onclick="cycleSideState('bottom')" class="w-full py-1.5 px-2 rounded-xl border text-[11px] font-bold transition text-center"></button>
+            <div></div>
+          </div>
+        </div>
+
+        <!-- إدارة الأفراد داخل الغرفة -->
+        <div id="employeesEditorSection" class="border-t border-slate-200 pt-3">
+          <label class="block text-xs font-bold text-slate-700 mb-2">الأفراد المتواجدون داخل هذا المكان</label>
+
+          <!-- إضافة فرد جديد بالرتبة والاسم والاختصارات والملاحظة -->
+          <div class="bg-slate-50 p-3 rounded-2xl border border-slate-200 space-y-2 mb-3">
+            <div class="grid grid-cols-3 gap-1.5">
+              <input type="text" id="newEmpRankInput" placeholder="الرتبة / الصفة (مثال: عقيد)" class="col-span-1 rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-xs font-bold focus:outline-none focus:border-blue-500" onkeydown="if(event.key==='Enter'){event.preventDefault();addEmployeeToDraft();}" />
+              <input type="text" id="newEmpNameInput" placeholder="الاسم بالكامل *" class="col-span-2 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold focus:outline-none focus:border-blue-500" onkeydown="if(event.key==='Enter'){event.preventDefault();addEmployeeToDraft();}" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+              <input type="text" id="newEmpAliasesInput" placeholder="أسماء بديلة / ألقاب / اختصارات (مثال: أبو طارق، الشئون)" class="rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:outline-none focus:border-blue-500" onkeydown="if(event.key==='Enter'){event.preventDefault();addEmployeeToDraft();}" />
+              <input type="text" id="newEmpNoteInput" placeholder="ملاحظة سريعة (اختياري)" class="rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-xs focus:outline-none focus:border-blue-500" onkeydown="if(event.key==='Enter'){event.preventDefault();addEmployeeToDraft();}" />
+            </div>
+            <button type="button" onclick="addEmployeeToDraft()" class="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 rounded-xl text-xs font-extrabold shadow-xs">
+              + إضافة للقائمة
+            </button>
+          </div>
+
+          <!-- قائمة الأفراد الحاليين مع إمكانية النقل أو الحذف -->
+          <div id="editEmployeesList" class="space-y-1.5 max-h-48 overflow-y-auto">
+            <!-- تُحقن ديناميكياً -->
+          </div>
+        </div>
+      </div>
+
+      <!-- أزرار الحفظ والحذف والنقل -->
+      <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5">
+          <button type="button" id="deleteCellBtn" onclick="deleteCurrentCell()" class="px-3 py-2 rounded-xl bg-rose-50 text-rose-600 hover:bg-rose-100 text-xs font-bold">
+            🗑️ مسح
+          </button>
+          <button type="button" id="startMoveCellBtn" onclick="initiateMoveCell()" class="px-3 py-2 rounded-xl bg-indigo-50 text-indigo-700 hover:bg-indigo-100 text-xs font-bold">
+            ✥ نقل المكان
+          </button>
+        </div>
+        <button type="button" onclick="saveRoomChanges()" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold shadow">
+          حفظ التغييرات ✔
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. نافذة فرز كشف الأسماء (Batch List Sorter Modal) -->
+  <div id="batchSorterModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-[1px] flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="closeModalOnBackdrop(event, 'batchSorterModal')">
+    <div class="bg-white w-full max-w-xl rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden animate-slide-up max-h-[92vh] flex flex-col">
+      <div class="px-5 py-4 bg-emerald-700 text-white flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-extrabold">📋 فرز كشف أسماء وتوزيع المراسلات</h3>
+          <p class="text-[11px] text-emerald-100">انسخ قائمة الأسماء لترتيبها تلقائياً حسب الأدوار والغرف</p>
+        </div>
+        <button onclick="closeModal('batchSorterModal')" class="p-1.5 rounded-xl bg-emerald-800 text-emerald-100 hover:text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto flex-1 space-y-4">
+        <!-- منطقة إدخال الكشف -->
+        <div id="batchInputSection">
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="text-xs font-bold text-slate-700">اكتب أو الصق الأسماء (كل اسم في سطر):</label>
+            <button type="button" onclick="fillSampleBatchList()" class="text-[11px] text-emerald-700 font-bold underline">تجربة بكشف مثال</button>
+          </div>
+          <textarea
+            id="batchNamesTextarea"
+            rows="5"
+            placeholder="مثال:&#10;أحمد محمود&#10;سارة علي&#10;محمد إبراهيم&#10;الحسابات"
+            class="w-full rounded-2xl border border-slate-300 p-3 text-sm focus:outline-none focus:border-emerald-600 leading-relaxed"
+          ></textarea>
+          <button onclick="processBatchList()" class="w-full mt-2.5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow">
+            🔍 فرز وترتيب حسب الأدوار الآن
+          </button>
+        </div>
+
+        <!-- نتائج الفرز -->
+        <div id="batchResultsSection" class="hidden space-y-4">
+          <!-- شريط التقدم والإحصائيات -->
+          <div class="bg-slate-100 rounded-2xl p-3 flex items-center justify-between">
+            <div>
+              <span class="text-xs text-slate-500 block">حالة التسليم</span>
+              <span id="batchProgressText" class="text-sm font-extrabold text-slate-900">تم تسليم 0 من 0</span>
+            </div>
+            <button onclick="resetBatchView()" class="px-3 py-1.5 rounded-xl bg-white border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-50">
+              ✏️ تعديل القائمة
+            </button>
+          </div>
+
+          <!-- النتائج المجمعة حسب الدور -->
+          <div id="batchGroupedContainer" class="space-y-3"></div>
+
+          <!-- الأسماء غير المسجلة بالخريطة -->
+          <div id="batchUnmatchedContainer" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-3.5">
+            <h4 class="text-xs font-extrabold text-amber-900 mb-1.5 flex items-center gap-1">
+              <span>⚠️ أسماء غير مسجلة في الخريطة بعد:</span>
+            </h4>
+            <ul id="batchUnmatchedList" class="text-xs text-amber-800 space-y-1 list-disc list-inside"></ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. نافذة إعدادات الدور الحالي (تعديل الاسم / الأبعاد / حذف الدور) -->
+  <div id="floorSettingsModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-[1px] flex items-center justify-center p-4" onclick="closeModalOnBackdrop(event, 'floorSettingsModal')">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden animate-slide-up">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <h3 class="text-base font-extrabold">⚙️ إعدادات الدور الحالي</h3>
+        <button onclick="closeModal('floorSettingsModal')" class="p-1.5 rounded-xl bg-slate-800 text-slate-300">✕</button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">اسم الدور</label>
+          <input type="text" id="floorNameInput" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">عدد الأعمدة (بالعرض)</label>
+            <input type="number" id="floorColsInput" min="1" max="20" value="5" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold bg-white text-center" />
+            <div class="flex gap-1 mt-1.5">
+              <button type="button" onclick="document.getElementById('floorColsInput').value=4" class="flex-1 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-bold">4</button>
+              <button type="button" onclick="document.getElementById('floorColsInput').value=5" class="flex-1 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-bold">5</button>
+              <button type="button" onclick="document.getElementById('floorColsInput').value=6" class="flex-1 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-bold">6</button>
+              <button type="button" onclick="document.getElementById('floorColsInput').value=8" class="flex-1 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-bold">8</button>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">عدد الصفوف (بالطول)</label>
+            <input type="number" id="floorRowsInput" min="1" max="40" value="6" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold bg-white text-center" />
+            <div class="flex gap-1 mt-1.5">
+              <button type="button" onclick="document.getElementById('floorRowsInput').value=6" class="flex-1 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-bold">6</button>
+              <button type="button" onclick="document.getElementById('floorRowsInput').value=8" class="flex-1 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-bold">8</button>
+              <button type="button" onclick="document.getElementById('floorRowsInput').value=10" class="flex-1 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-bold">10</button>
+              <button type="button" onclick="document.getElementById('floorRowsInput').value=12" class="flex-1 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-bold">12</button>
+            </div>
+          </div>
+        </div>
+        <div class="pt-2 flex items-center justify-between gap-2 border-t border-slate-100">
+          <button type="button" onclick="deleteCurrentFloor()" class="px-3 py-2 rounded-xl bg-rose-50 text-rose-600 text-xs font-bold hover:bg-rose-100">
+            🗑️ حذف هذا الدور
+          </button>
+          <button type="button" onclick="saveFloorSettings()" class="px-5 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-extrabold">
+            حفظ الإعدادات
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. نافذة النسخ الاحتياطي والمشاركة والتهيئة -->
+  <div id="backupModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-[1px] flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="closeModalOnBackdrop(event, 'backupModal')">
+    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden animate-slide-up max-h-[90vh] flex flex-col">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <h3 class="text-base font-extrabold">💾 النسخ الاحتياطي ومشاركة الخريطة</h3>
+        <button onclick="closeModal('backupModal')" class="p-1.5 rounded-xl bg-slate-800 text-slate-300">✕</button>
+      </div>
+      <div class="p-5 overflow-y-auto space-y-4 text-xs">
+        <p class="text-slate-600 leading-relaxed">
+          كل بياناتك محفوظة تلقائياً على هذا الجهاز بدون إنترنت. يمكنك تصدير نسخة لمشاركتها مع زميلك عبر واتساب أو استعادتها لاحقاً.
+        </p>
+
+        <!-- التصدير -->
+        <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200 space-y-2">
+          <h4 class="font-extrabold text-slate-800 text-sm">1. تصدير ومشاركة البيانات</h4>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="downloadBackupFile()" class="flex-1 py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold">
+              📥 تحميل ملف (JSON)
+            </button>
+            <button onclick="copyBackupText()" class="flex-1 py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold">
+              📋 نسخ الكود للواتساب
+            </button>
+          </div>
+        </div>
+
+        <!-- الاستيراد -->
+        <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200 space-y-2">
+          <h4 class="font-extrabold text-slate-800 text-sm">2. استيراد خريطة من زميل أو ملف</h4>
+          <input type="file" id="importFileInput" accept=".json" onchange="importFromFile(event)" class="block w-full text-xs text-slate-600 file:ml-2 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100" />
+          <textarea id="importJsonTextarea" rows="3" placeholder="أو الصق كود البيانات (JSON) هنا واضغط استيراد..." class="w-full rounded-xl border border-slate-300 p-2.5 text-xs font-mono" dir="ltr"></textarea>
+          <button onclick="importFromText()" class="w-full py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold">
+            📤 استيراد وتحديث الخريطة
+          </button>
+        </div>
+
+        <!-- مسح البيانات التجريبية / بدء خريطة فارغة -->
+        <div class="border-t border-slate-200 pt-3 flex items-center justify-between gap-2">
+          <button onclick="startFreshEmptyMap()" class="px-3 py-2 rounded-xl bg-rose-50 text-rose-700 hover:bg-rose-100 font-bold">
+            🧹 مسح البيانات وبدء خريطة فارغة
+          </button>
+          <button onclick="restoreDemoData()" class="px-3 py-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 font-bold">
+            🔄 استعادة المثال التجريبي
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- إشعار عائم (Toast Notification) بديل لـ alert() -->
+  <div id="toastNotification" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[60] bg-slate-900 text-white px-4 py-2.5 rounded-2xl shadow-xl text-xs font-bold flex items-center gap-2 border border-slate-700 max-w-[90vw]">
+    <span id="toastIcon">✅</span>
+    <span id="toastMessage">تم الحفظ بنجاح</span>
+  </div>
+
+  <!-- مربع تأكيد مخصص بديل لـ confirm() -->
+  <div id="customConfirmModal" class="hidden fixed inset-0 z-[70] bg-slate-900/60 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-5 shadow-2xl text-center space-y-4">
+      <div class="w-12 h-12 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center mx-auto text-xl">⚠️</div>
+      <h4 id="confirmTitle" class="text-base font-extrabold text-slate-900">تأكيد الإجراء</h4>
+      <p id="confirmMessage" class="text-xs text-slate-600 leading-relaxed">هل أنت متأكد؟</p>
+      <div class="flex items-center gap-2 pt-1">
+        <button id="confirmCancelBtn" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs">إلغاء</button>
+        <button id="confirmOkBtn" class="flex-1 py-2.5 rounded-xl bg-rose-600 text-white font-bold text-xs">نعم، متأكد</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== الثوابت وإدارة الحالة (State Management) ====================
+    const STORAGE_KEY = 'admin_building_map_v2';
+
+    // لوحة ألوان الغرف والخلايا المتاحة (بما فيها الرمادي للممرات والسلالم)
+    const ROOM_COLORS = {
+      blue:    { bg: 'bg-blue-50',    border: 'border-blue-300',    header: 'bg-blue-600',    text: 'text-blue-950',    badge: 'bg-blue-100 text-blue-800' },
+      emerald: { bg: 'bg-emerald-50', border: 'border-emerald-300', header: 'bg-emerald-600', text: 'text-emerald-950', badge: 'bg-emerald-100 text-emerald-800' },
+      amber:   { bg: 'bg-amber-50',   border: 'border-amber-300',   header: 'bg-amber-500',   text: 'text-amber-950',   badge: 'bg-amber-100 text-amber-900' },
+      purple:  { bg: 'bg-purple-50',  border: 'border-purple-300',  header: 'bg-purple-600',  text: 'text-purple-950',  badge: 'bg-purple-100 text-purple-800' },
+      rose:    { bg: 'bg-rose-50',    border: 'border-rose-300',    header: 'bg-rose-600',    text: 'text-rose-950',    badge: 'bg-rose-100 text-rose-800' },
+      cyan:    { bg: 'bg-cyan-50',    border: 'border-cyan-300',    header: 'bg-cyan-600',    text: 'text-cyan-950',    badge: 'bg-cyan-100 text-cyan-800' },
+      slate:   { bg: 'bg-slate-200/80', border: 'border-slate-300', header: 'bg-slate-500',   text: 'text-slate-800',   badge: 'bg-slate-300/80 text-slate-800' },
+    };
+
+    // مجموعة أيقونات مرنة يختار منها المستخدم ما يناسبه بحرية
+    const ICON_OPTIONS = [
+      { icon: '',   label: 'بدون', defaultName: '',       neutral: false },
+      { icon: '🏢', label: 'مكتب', defaultName: 'مكتب',   neutral: false },
+      { icon: '⭐', label: 'قيادي', defaultName: 'مكتب قيادي', neutral: false },
+      { icon: '🚪', label: 'مدخل', defaultName: 'مدخل',   neutral: true },
+      { icon: '🪜', label: 'سلم',  defaultName: 'سلم',    neutral: true },
+      { icon: '🛗', label: 'مصعد', defaultName: 'مصعد',   neutral: true },
+      { icon: '📁', label: 'أرشيف', defaultName: 'أرشيف', neutral: false },
+      { icon: '↔️', label: 'ممر',  defaultName: 'ممر',    neutral: true },
+      { icon: '☕', label: 'خدمات', defaultName: 'بوفيه وخدمات', neutral: true },
+      { icon: '🛡️', label: 'أمن',  defaultName: 'استعلامات وأمن', neutral: false },
+      { icon: '💻', label: 'نظم',  defaultName: 'نظم المعلومات', neutral: false },
+    ];
+
+    // البيانات التجريبية الافتراضية توضح دمج المربعات والأيقونات والرتب والألقاب
+    function getDefaultDemoData() {
+      return {
+        activeFloorId: 'floor-1',
+        floors: [
+          {
+            id: 'floor-1',
+            name: 'الدور الأول',
+            cols: 5,
+            rows: 6,
+            cells: {
+              '0-2': { icon: '🪜', name: 'السلم الرئيسي', color: 'slate', colSpan: 1, rowSpan: 1, employees: [] },
+              '0-3': { icon: '🛗', name: 'المصعد', color: 'slate', colSpan: 1, rowSpan: 1, employees: [] },
+              '1-2': { icon: '↔️', name: 'طرقة', color: 'slate', colSpan: 1, rowSpan: 3, employees: [] },
+              // مثال على دمج مربعين أفقياً (2x1)
+              '2-0': {
+                icon: '⭐', name: 'مكتب رئيس الفرع والسكرتارية', code: '101', color: 'amber', colSpan: 2, rowSpan: 1,
+                note: 'التسليم للسكرتير أولاً قبل الدخول',
+                employees: [
+                  { id: 'e1', rank: 'عميد', name: 'أحمد محمود عبد الله', aliases: 'رئيس الفرع، المدير', note: 'التوقيعات الصباحية' },
+                  { id: 'e2', rank: 'مساعد أول', name: 'طارق نبيل', aliases: 'سكرتير، أبو نبيل', note: 'مسئول البوسطة والوارد' }
+                ]
+              },
+              // مثال على دمج مربعين رأسياً (1x2)
+              '2-3': {
+                icon: '📁', name: 'الأرشيف والحفظ المركزي', code: '102', color: 'blue', colSpan: 1, rowSpan: 2,
+                note: 'تسليم الملفات المنتهية',
+                employees: [
+                  { id: 'e3', rank: 'رقيب أول', name: 'إبراهيم فتحي', aliases: 'الأرشيف، السجلات', note: '' },
+                  { id: 'e4', rank: 'موظف مدني', name: 'سارة علي', aliases: 'الحفظ', note: '' }
+                ]
+              },
+              '2-4': {
+                icon: '🏢', name: 'الشئون الإدارية', code: '103', color: 'emerald', colSpan: 1, rowSpan: 1,
+                note: '',
+                employees: [
+                  { id: 'e5', rank: 'رائد', name: 'خالد عبد الرحمن', aliases: 'الإدارية، شئون', note: '' }
+                ]
+              },
+              '4-0': {
+                icon: '🛡️', name: 'الاستعلامات والأمن', code: '104', color: 'rose', colSpan: 2, rowSpan: 1,
+                note: 'بوابة الدخول',
+                employees: [
+                  { id: 'e6', rank: 'مساعد', name: 'سامح كمال', aliases: 'البوابة، الاستعلامات', note: '' }
+                ]
+              }
+            }
+          },
+          {
+            id: 'floor-2',
+            name: 'الدور الثاني',
+            cols: 5,
+            rows: 6,
+            cells: {
+              '0-2': { icon: '🪜', name: 'السلم الرئيسي', color: 'slate', colSpan: 1, rowSpan: 1, employees: [] },
+              '1-2': { icon: '↔️', name: 'طرقة', color: 'slate', colSpan: 1, rowSpan: 3, employees: [] },
+              '2-0': {
+                icon: '🏢', name: 'الحسابات والمراجعة', code: '201', color: 'emerald', colSpan: 2, rowSpan: 1,
+                note: '',
+                employees: [
+                  { id: 'e10', rank: 'مقدم', name: 'محمد إبراهيم', aliases: 'الحسابات، المالي', note: '' },
+                  { id: 'e11', rank: 'نقيب', name: 'عمر فاروق', aliases: 'مراجع، استحقاقات', note: '' }
+                ]
+              },
+              '2-3': {
+                icon: '💻', name: 'نظم المعلومات', code: '202', color: 'cyan', colSpan: 2, rowSpan: 1,
+                note: 'الدعم الفني والشبكات',
+                employees: [
+                  { id: 'e12', rank: 'ملازم أول', name: 'مصطفى حسام', aliases: 'النظم، IT، كمبيوتر', note: '' }
+                ]
+              }
+            }
+          }
+        ]
+      };
+    }
+
+    // الحالة العامة للتطبيق
+    let appState = {
+      floors: [],
+      activeFloorId: null,
+      isEditMode: false,
+      highlightedCellKey: null,
+      movingFromCellKey: null,
+      // وضع التحديد المتعدد لنقل مجموعة غرف دفعة واحدة
+      isMultiSelectMode: false,
+      selectedCellKeys: new Set(),
+      awaitingGroupTarget: false,
+      // مسودة تحرير الغرفة الحالية
+      editingCellKey: null,
+      draftCell: null,
+      // تتبع عناصر كشف الفرز التي تم تسليمها في الجلسة
+      deliveredBatchIds: new Set()
+    };
+
+    // ==================== التهيئة والتخزين المحلي ====================
+    function initApp() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('admin_building_map_v1');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && Array.isArray(parsed.floors) && parsed.floors.length > 0) {
+            appState.floors = parsed.floors;
+            appState.activeFloorId = parsed.activeFloorId || parsed.floors[0].id;
+            migrateLegacyCellsIfNeeded();
+          } else {
+            loadDefaultData();
+          }
+        } else {
+          loadDefaultData();
+        }
+      } catch (e) {
+        // العمل بسلاسة حتى لو كان التخزين المحلي مقيداً داخل iframe
+        loadDefaultData();
+      }
+      renderAll();
+    }
+
+    // ترقية أي بيانات قديمة تلقائياً لتتوافق مع الهيكل المرن الجديد
+    function migrateLegacyCellsIfNeeded() {
+      const legacyIcons = { stairs: '🪜', elevator: '🛗', corridor: '↔️', entrance: '🚪', room: '🏢' };
+      appState.floors.forEach(floor => {
+        Object.values(floor.cells || {}).forEach(cell => {
+          if (!cell.colSpan) cell.colSpan = 1;
+          if (!cell.rowSpan) cell.rowSpan = 1;
+          if (!cell.sides) cell.sides = { top: 'normal', bottom: 'normal', right: 'normal', left: 'normal' };
+          if (cell.icon === undefined) {
+            cell.icon = legacyIcons[cell.type] || '🏢';
+          }
+          if (!cell.color) {
+            cell.color = (cell.type && cell.type !== 'room') ? 'slate' : 'blue';
+          }
+          if (!Array.isArray(cell.employees)) {
+            cell.employees = [];
+          }
+          cell.employees.forEach(emp => {
+            if (emp.rank === undefined) emp.rank = emp.role || '';
+            if (emp.aliases === undefined) emp.aliases = '';
+            if (emp.note === undefined) emp.note = '';
+          });
+        });
+      });
+    }
+
+    function loadDefaultData() {
+      const demo = getDefaultDemoData();
+      appState.floors = demo.floors;
+      appState.activeFloorId = demo.activeFloorId;
+      saveStateToStorage();
+    }
+
+    function saveStateToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          floors: appState.floors,
+          activeFloorId: appState.activeFloorId
+        }));
+      } catch (e) {
+        // تجاهل الخطأ بصمت في بيئات التضمين المقيدة مع بقاء الحالة في الذاكرة
+      }
+    }
+
+    function getActiveFloor() {
+      return appState.floors.find(f => f.id === appState.activeFloorId) || appState.floors[0];
+    }
+
+    function renderAll() {
+      updateModeUI();
+      renderFloorTabs();
+      renderFloorGrid();
+    }
+
+    function renderFloorTabs() {
+      const container = document.getElementById('floorTabsContainer');
+      if (!container) return;
+
+      container.innerHTML = appState.floors.map(floor => {
+        const isActive = floor.id === appState.activeFloorId;
+        return `
+          <button
+            onclick="switchFloor('${floor.id}')"
+            class="shrink-0 px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition ${
+              isActive
+                ? 'bg-amber-500 text-slate-950 shadow'
+                : 'bg-slate-700/80 text-slate-200 hover:bg-slate-700'
+            }"
+          >
+            ${escapeHtml(floor.name)}
+          </button>
+        `;
+      }).join('') + (appState.isEditMode ? `
+        <button
+          onclick="addNewFloor()"
+          class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-700/50 text-amber-400 border border-dashed border-amber-400/60 hover:bg-slate-700"
+        >
+          + دور
+        </button>
+      ` : '');
+    }
+
+    function switchFloor(floorId) {
+      appState.activeFloorId = floorId;
+      appState.highlightedCellKey = null;
+      appState.movingFromCellKey = null;
+      appState.selectedCellKeys.clear();
+      appState.awaitingGroupTarget = false;
+      document.getElementById('moveCellBanner').classList.add('hidden');
+      updateMultiSelectUI();
+      saveStateToStorage();
+      renderAll();
+    }
+
+    // حساب الخريطة المغطاة بالخلايا المدمجة لمنع التداخل (يدعم تجاهل مجموعة مفاتيح عند النقل الجماعي)
+    function buildOccupiedMap(floor, ignoreKeys = null) {
+      const ignoreSet = ignoreKeys instanceof Set
+        ? ignoreKeys
+        : (ignoreKeys ? new Set([ignoreKeys]) : new Set());
+
+      const occupied = {}; // key -> originKey
+      Object.entries(floor.cells || {}).forEach(([originKey, cell]) => {
+        if (ignoreSet.has(originKey)) return;
+        const [r0, c0] = originKey.split('-').map(Number);
+        const rSpan = Math.max(1, Number(cell.rowSpan) || 1);
+        const cSpan = Math.max(1, Number(cell.colSpan) || 1);
+        for (let r = r0; r < r0 + rSpan; r++) {
+          for (let c = c0; c < c0 + cSpan; c++) {
+            occupied[`${r}-${c}`] = originKey;
+          }
+        }
+      });
+      return occupied;
+    }
+
+    // التحقق من صلاحية وضع خلية بأبعاد محددة في إحداثيات (r0, c0)
+    function canPlaceCellAt(floor, r0, c0, colSpan, rowSpan, ignoreKeys = null) {
+      if (r0 < 0 || c0 < 0 || r0 + rowSpan > floor.rows || c0 + colSpan > floor.cols) {
+        return { ok: false, reason: 'المساحة المختارة تتجاوز حدود شبكة الدور' };
+      }
+      const occupied = buildOccupiedMap(floor, ignoreKeys);
+      for (let r = r0; r < r0 + rowSpan; r++) {
+        for (let c = c0; c < c0 + colSpan; c++) {
+          if (occupied[`${r}-${c}`]) {
+            return { ok: false, reason: 'يوجد تداخل مع غرفة أو مكان مجاور' };
+          }
+        }
+      }
+      return { ok: true };
+    }
+
+    function renderFloorGrid() {
+      const floor = getActiveFloor();
+      if (!floor) return;
+
+      const gridContainer = document.getElementById('floorGridContainer');
+      gridContainer.style.gridTemplateColumns = `repeat(${floor.cols}, minmax(0, 1fr))`;
+      gridContainer.innerHTML = '';
+
+      // حساب إحصائيات الدور
+      let placeCount = 0;
+      let empCount = 0;
+      Object.values(floor.cells || {}).forEach(cell => {
+        const emps = cell.employees ? cell.employees.length : 0;
+        if (emps > 0 || cell.color !== 'slate') {
+          placeCount++;
+        }
+        empCount += emps;
+      });
+
+      document.getElementById('currentFloorTitle').textContent = floor.name;
+      document.getElementById('currentFloorStats').textContent = `${placeCount} غرف • ${empCount} أفراد`;
+
+      // تتبع الخلايا المستهلكة بسبب الدمج (colSpan / rowSpan)
+      const coveredByMerge = new Set();
+
+      for (let r = 0; r < floor.rows; r++) {
+        for (let c = 0; c < floor.cols; c++) {
+          const key = `${r}-${c}`;
+          if (coveredByMerge.has(key)) continue;
+
+          const cellData = floor.cells ? floor.cells[key] : null;
+          const cellEl = document.createElement('div');
+          cellEl.dataset.cellKey = key;
+
+          const isHighlighted = appState.highlightedCellKey === key;
+          const isMovingSource = appState.movingFromCellKey === key;
+          const isGroupSelected = appState.isMultiSelectMode && appState.selectedCellKeys.has(key);
+
+          if (!cellData) {
+            // خانة فارغة
+            if (appState.isEditMode) {
+              const isDropReady = appState.movingFromCellKey || appState.awaitingGroupTarget;
+              cellEl.className = `grid-cell rounded-xl border-2 border-dashed ${
+                isDropReady
+                  ? 'border-indigo-400 bg-indigo-50/60 cursor-pointer hover:bg-indigo-100'
+                  : 'border-slate-200 bg-slate-50/70 hover:border-amber-400 hover:bg-amber-50/50 cursor-pointer'
+              } flex flex-col items-center justify-center text-slate-400`;
+              cellEl.innerHTML = `<span class="text-lg font-bold leading-none">+</span>`;
+              cellEl.onclick = () => handleCellClick(key);
+            } else {
+              cellEl.className = 'grid-cell rounded-xl bg-slate-50/30';
+            }
+          } else {
+            // خلية موجودة (قد تكون عادية 1x1 أو مدمجة)
+            const cSpan = Math.min(Math.max(1, Number(cellData.colSpan) || 1), floor.cols - c);
+            const rSpan = Math.min(Math.max(1, Number(cellData.rowSpan) || 1), floor.rows - r);
+
+            for (let mr = r; mr < r + rSpan; mr++) {
+              for (let mc = c; mc < c + cSpan; mc++) {
+                if (mr !== r || mc !== c) {
+                  coveredByMerge.add(`${mr}-${mc}`);
+                }
+              }
+            }
+
+            if (cSpan > 1) cellEl.style.gridColumn = `span ${cSpan} / span ${cSpan}`;
+            if (rSpan > 1) cellEl.style.gridRow = `span ${rSpan} / span ${rSpan}`;
+
+            const theme = ROOM_COLORS[cellData.color] || ROOM_COLORS.blue;
+            const count = cellData.employees ? cellData.employees.length : 0;
+            const isNeutralLandmark = cellData.color === 'slate' && count === 0;
+            const sides = cellData.sides || { top: 'normal', bottom: 'normal', right: 'normal', left: 'normal' };
+
+            // بناء كلاسات الجدران المغلقة وعلامات الأبواب لكل جهة
+            const wallClasses = [
+              sides.top === 'wall' ? 'side-wall-top' : '',
+              sides.bottom === 'wall' ? 'side-wall-bottom' : '',
+              sides.right === 'wall' ? 'side-wall-right' : '',
+              sides.left === 'wall' ? 'side-wall-left' : ''
+            ].join(' ');
+
+            const doorIndicatorsHtml = `
+              ${sides.top === 'door' ? `<span title="باب علوي" class="absolute -top-0.5 left-1/2 -translate-x-1/2 w-5 h-1.5 rounded-b bg-emerald-600 shadow-xs z-10"></span>` : ''}
+              ${sides.bottom === 'door' ? `<span title="باب سفلي" class="absolute -bottom-0.5 left-1/2 -translate-x-1/2 w-5 h-1.5 rounded-t bg-emerald-600 shadow-xs z-10"></span>` : ''}
+              ${sides.right === 'door' ? `<span title="باب يمين" class="absolute -right-0.5 top-1/2 -translate-y-1/2 h-5 w-1.5 rounded-l bg-emerald-600 shadow-xs z-10"></span>` : ''}
+              ${sides.left === 'door' ? `<span title="باب يسار" class="absolute -left-0.5 top-1/2 -translate-y-1/2 h-5 w-1.5 rounded-r bg-emerald-600 shadow-xs z-10"></span>` : ''}
+            `;
+
+            cellEl.className = `grid-cell rounded-xl border-2 ${theme.border} ${wallClasses} ${theme.bg} ${theme.text} p-1.5 flex flex-col justify-between cursor-pointer shadow-xs relative overflow-hidden ${
+              isHighlighted ? 'highlighted-room' : ''
+            } ${isMovingSource ? 'ring-4 ring-indigo-500 opacity-70' : ''} ${
+              isGroupSelected ? 'ring-4 ring-indigo-600 border-indigo-600 scale-[0.97]' : ''
+            }`;
+
+            const selectionBadgeHtml = isGroupSelected
+              ? `<span class="absolute top-1 left-1 w-5 h-5 rounded-full bg-indigo-600 text-white text-[11px] font-extrabold flex items-center justify-center shadow z-20">✓</span>`
+              : (appState.isMultiSelectMode ? `<span class="absolute top-1 left-1 w-5 h-5 rounded-full bg-white/85 border-2 border-indigo-400 z-20"></span>` : '');
+
+            if (isNeutralLandmark) {
+              // عرض مبسط للمعالم الرمادية (مثل السلم أو الطرقة) مع إمكانية فتحها للتعديل
+              cellEl.innerHTML = `
+                ${doorIndicatorsHtml}
+                ${selectionBadgeHtml}
+                <div class="my-auto flex flex-col items-center justify-center text-center gap-0.5">
+                  ${cellData.icon ? `<span class="text-base sm:text-lg leading-none">${escapeHtml(cellData.icon)}</span>` : ''}
+                  <span class="text-[10px] sm:text-[11px] font-extrabold leading-tight line-clamp-2">${escapeHtml(cellData.name)}</span>
+                </div>
+              `;
+            } else {
+              cellEl.innerHTML = `
+                ${doorIndicatorsHtml}
+                ${selectionBadgeHtml}
+                <div class="flex items-center justify-between gap-1 w-full">
+                  <div class="flex items-center gap-1 min-w-0">
+                    ${cellData.icon ? `<span class="text-xs sm:text-sm leading-none shrink-0">${escapeHtml(cellData.icon)}</span>` : ''}
+                    ${cellData.code ? `<span class="text-[9px] sm:text-[10px] font-extrabold px-1.5 py-0.2 rounded ${theme.badge} truncate">${escapeHtml(cellData.code)}</span>` : ''}
+                  </div>
+                  ${count > 0 ? `<span class="text-[9px] sm:text-[10px] font-bold px-1.5 rounded-full bg-white/85 text-slate-700 shrink-0">👤${count}</span>` : ''}
+                </div>
+                <div class="text-[11px] sm:text-xs font-extrabold leading-tight line-clamp-2 text-center my-auto px-0.5">
+                  ${escapeHtml(cellData.name)}
+                </div>
+                <div class="h-1 w-8 mx-auto rounded-full ${theme.header} opacity-75"></div>
+              `;
+            }
+
+            cellEl.onclick = () => handleCellClick(key);
+          }
+
+          gridContainer.appendChild(cellEl);
+        }
+      }
+    }
+
+    // ==================== التفاعل مع الخلايا (تصفح vs تعديل vs نقل متعدد) ====================
+    function handleCellClick(key) {
+      const floor = getActiveFloor();
+      const cell = floor.cells[key];
+
+      // 1. وضع التحديد المتعدد ونقل مجموعة غرف دفعة واحدة
+      if (appState.isEditMode && appState.isMultiSelectMode) {
+        if (appState.awaitingGroupTarget) {
+          moveSelectedGroupToTarget(key);
+          return;
+        }
+        if (cell) {
+          if (appState.selectedCellKeys.has(key)) {
+            appState.selectedCellKeys.delete(key);
+          } else {
+            appState.selectedCellKeys.add(key);
+          }
+          updateMultiSelectUI();
+          renderFloorGrid();
+        } else {
+          showToast('اضغط على غرفة لتحديدها أو إضافتها للمجموعة', 'ℹ️');
+        }
+        return;
+      }
+
+      // 2. وضع نقل خلية مفردة من مكان لآخر
+      if (appState.isEditMode && appState.movingFromCellKey) {
+        if (appState.movingFromCellKey === key) {
+          cancelMoveCell();
+          return;
+        }
+        const sourceData = floor.cells[appState.movingFromCellKey];
+        if (!sourceData) {
+          cancelMoveCell();
+          return;
+        }
+        const [targetR, targetC] = key.split('-').map(Number);
+        const cSpan = Math.max(1, Number(sourceData.colSpan) || 1);
+        const rSpan = Math.max(1, Number(sourceData.rowSpan) || 1);
+
+        const check = canPlaceCellAt(floor, targetR, targetC, cSpan, rSpan, appState.movingFromCellKey);
+        if (!check.ok) {
+          showToast(check.reason, '⚠️');
+          return;
+        }
+
+        delete floor.cells[appState.movingFromCellKey];
+        floor.cells[key] = sourceData;
+        appState.movingFromCellKey = null;
+        document.getElementById('moveCellBanner').classList.add('hidden');
+        saveStateToStorage();
+        renderFloorGrid();
+        showToast('تم نقل المكان بنجاح', '✅');
+        return;
+      }
+
+      if (appState.isEditMode) {
+        openRoomEditModal(key);
+      } else {
+        if (cell) {
+          openRoomViewModal(key);
+        }
+      }
+    }
+
+    // ==================== دوال التحديد المتعدد ونقل المجموعة دفعة واحدة ====================
+    function toggleMultiSelectMode(forceState) {
+      appState.isMultiSelectMode = typeof forceState === 'boolean' ? forceState : !appState.isMultiSelectMode;
+      appState.selectedCellKeys.clear();
+      appState.awaitingGroupTarget = false;
+      appState.movingFromCellKey = null;
+      document.getElementById('moveCellBanner').classList.add('hidden');
+      updateMultiSelectUI();
+      renderFloorGrid();
+    }
+
+    function updateMultiSelectUI() {
+      const banner = document.getElementById('multiSelectBanner');
+      const toggleBtn = document.getElementById('toggleMultiSelectBtn');
+      const countBadge = document.getElementById('selectedCountBadge');
+      const hintText = document.getElementById('multiSelectHintText');
+
+      if (!appState.isEditMode || !appState.isMultiSelectMode) {
+        banner.classList.add('hidden');
+        if (toggleBtn) {
+          toggleBtn.className = 'px-2.5 py-1.5 rounded-lg bg-white border border-amber-300 text-amber-900 font-bold hover:bg-amber-100 flex items-center gap-1';
+        }
+        return;
+      }
+
+      banner.classList.remove('hidden');
+      if (toggleBtn) {
+        toggleBtn.className = 'px-2.5 py-1.5 rounded-lg bg-indigo-600 border border-indigo-700 text-white font-bold flex items-center gap-1';
+      }
+      const count = appState.selectedCellKeys.size;
+      countBadge.textContent = `${count} محدد`;
+      hintText.textContent = appState.awaitingGroupTarget
+        ? '📍 اضغط الآن على المربع الجديد لأعلى-يمين المجموعة'
+        : 'حدّد الغرف ثم حرّكها بالأسهم أو اضغط "نقل لمكان"';
+    }
+
+    function selectAllCellsInFloor() {
+      const floor = getActiveFloor();
+      appState.selectedCellKeys = new Set(Object.keys(floor.cells || {}));
+      appState.awaitingGroupTarget = false;
+      updateMultiSelectUI();
+      renderFloorGrid();
+    }
+
+    function shiftSelectedCells(dRow, dCol) {
+      if (appState.selectedCellKeys.size === 0) {
+        showToast('حدّد غرفة واحدة على الأقل أولاً', '⚠️');
+        return;
+      }
+      const floor = getActiveFloor();
+      const occupiedStatic = buildOccupiedMap(floor, appState.selectedCellKeys);
+      const nextPositions = [];
+
+      for (const oldKey of appState.selectedCellKeys) {
+        const cell = floor.cells[oldKey];
+        if (!cell) continue;
+        const [r0, c0] = oldKey.split('-').map(Number);
+        const newR = r0 + dRow;
+        const newC = c0 + dCol;
+        const rSpan = Math.max(1, Number(cell.rowSpan) || 1);
+        const cSpan = Math.max(1, Number(cell.colSpan) || 1);
+
+        if (newR < 0 || newC < 0 || newR + rSpan > floor.rows || newC + cSpan > floor.cols) {
+          showToast('لا يمكن التحريك خارج حدود شبكة الدور', '⚠️');
+          return;
+        }
+
+        for (let r = newR; r < newR + rSpan; r++) {
+          for (let c = newC; c < newC + cSpan; c++) {
+            if (occupiedStatic[`${r}-${c}`]) {
+              showToast('يوجد تصادم مع غرفة غير محددة في هذا الاتجاه', '⚠️');
+              return;
+            }
+          }
+        }
+        nextPositions.push({ oldKey, newKey: `${newR}-${newC}`, cell });
+      }
+
+      nextPositions.forEach(item => delete floor.cells[item.oldKey]);
+      const updatedSelection = new Set();
+      nextPositions.forEach(item => {
+        floor.cells[item.newKey] = item.cell;
+        updatedSelection.add(item.newKey);
+      });
+
+      appState.selectedCellKeys = updatedSelection;
+      appState.awaitingGroupTarget = false;
+      saveStateToStorage();
+      updateMultiSelectUI();
+      renderFloorGrid();
+    }
+
+    function initiateGroupAnchorMove() {
+      if (appState.selectedCellKeys.size === 0) {
+        showToast('حدّد الغرف التي تريد نقلها أولاً', '⚠️');
+        return;
+      }
+      appState.awaitingGroupTarget = true;
+      updateMultiSelectUI();
+      showToast('اضغط على الخانة الوجهة لنقل المجموعة إليها', '📍');
+    }
+
+    function moveSelectedGroupToTarget(targetKey) {
+      const floor = getActiveFloor();
+      let minR = Infinity;
+      let minC = Infinity;
+
+      appState.selectedCellKeys.forEach(k => {
+        const [r, c] = k.split('-').map(Number);
+        if (r < minR) minR = r;
+        if (c < minC) minC = c;
+      });
+
+      const [targetR, targetC] = targetKey.split('-').map(Number);
+      const dRow = targetR - minR;
+      const dCol = targetC - minC;
+
+      appState.awaitingGroupTarget = false;
+      shiftSelectedCells(dRow, dCol);
+      showToast('تم نقل المجموعة للموقع الجديد', '✅');
+    }
+
+    function deleteSelectedCellsGroup() {
+      const count = appState.selectedCellKeys.size;
+      if (count === 0) {
+        showToast('حدّد الغرف التي تريد مسحها أولاً', '⚠️');
+        return;
+      }
+      showConfirm('مسح مجموعة غرف', `هل تريد مسح ${count} أماكن محددة دفعة واحدة؟`, () => {
+        const floor = getActiveFloor();
+        appState.selectedCellKeys.forEach(k => delete floor.cells[k]);
+        appState.selectedCellKeys.clear();
+        appState.awaitingGroupTarget = false;
+        saveStateToStorage();
+        updateMultiSelectUI();
+        renderFloorGrid();
+        showToast(`تم مسح ${count} أماكن`, '🗑️');
+      });
+    }
+
+    function toggleEditMode() {
+      appState.isEditMode = !appState.isEditMode;
+      appState.movingFromCellKey = null;
+      appState.highlightedCellKey = null;
+      appState.isMultiSelectMode = false;
+      appState.selectedCellKeys.clear();
+      appState.awaitingGroupTarget = false;
+      document.getElementById('moveCellBanner').classList.add('hidden');
+      updateModeUI();
+      updateMultiSelectUI();
+      renderFloorTabs();
+      renderFloorGrid();
+    }
+
+    function updateModeUI() {
+      const btn = document.getElementById('toggleModeBtn');
+      const btnText = document.getElementById('modeBtnText');
+      const subtitle = document.getElementById('modeSubtitle');
+      const toolbar = document.getElementById('editToolbar');
+      const hint = document.getElementById('mapHelperHint');
+
+      if (appState.isEditMode) {
+        btn.className = 'px-3 py-2 rounded-xl text-xs font-extrabold flex items-center gap-1.5 transition shadow bg-amber-500 hover:bg-amber-400 text-slate-950';
+        btnText.textContent = 'إنهاء التعديل';
+        subtitle.textContent = 'وضع التصميم وإضافة الغرف والموظفين';
+        toolbar.classList.remove('hidden');
+        hint.textContent = 'وضع التعديل: اضغط على أي مربع لإضافة غرفة أو تعديل الأسماء';
+      } else {
+        btn.className = 'px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition shadow-sm bg-slate-800 hover:bg-slate-700 text-amber-400 border border-slate-700';
+        btnText.textContent = 'تعديل الخريطة';
+        subtitle.textContent = 'وضع التصفح السريع والتوزيع';
+        toolbar.classList.add('hidden');
+        hint.textContent = 'اضغط على أي غرفة لعرض أسماء الموظفين بداخلها';
+      }
+    }
+
+    // ==================== عرض تفاصيل الغرفة (View Modal) ====================
+    function openRoomViewModal(key) {
+      const floor = getActiveFloor();
+      const cell = floor.cells[key];
+      if (!cell) return;
+
+      appState.editingCellKey = key;
+      const theme = ROOM_COLORS[cell.color] || ROOM_COLORS.blue;
+
+      document.getElementById('viewRoomFloorBadge').textContent = floor.name;
+      const codeBadge = document.getElementById('viewRoomCodeBadge');
+      if (cell.code) {
+        codeBadge.textContent = `رقم ${cell.code}`;
+        codeBadge.className = `text-xs font-extrabold px-2.5 py-0.5 rounded-full ${theme.badge}`;
+        codeBadge.classList.remove('hidden');
+      } else {
+        codeBadge.classList.add('hidden');
+      }
+
+      const iconEl = document.getElementById('viewRoomIcon');
+      if (cell.icon) {
+        iconEl.textContent = cell.icon;
+        iconEl.classList.remove('hidden');
+      } else {
+        iconEl.classList.add('hidden');
+      }
+      document.getElementById('viewRoomNameText').textContent = cell.name;
+
+      const noteEl = document.getElementById('viewRoomNote');
+      if (cell.note && cell.note.trim()) {
+        noteEl.textContent = `📌 ${cell.note}`;
+        noteEl.classList.remove('hidden');
+      } else {
+        noteEl.classList.add('hidden');
+      }
+
+      const emps = cell.employees || [];
+      document.getElementById('viewRoomEmpCount').textContent = emps.length;
+
+      const listEl = document.getElementById('viewRoomEmployeesList');
+      if (emps.length === 0) {
+        listEl.innerHTML = `
+          <div class="text-center py-7 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
+            <p class="text-sm font-bold text-slate-500">لا يوجد أفراد مسجلون في هذا المكان بعد</p>
+            <button onclick="switchToEditCurrentRoom()" class="mt-2 text-xs font-bold text-blue-600 underline">+ إضافة أسماء أو تعديل المكان</button>
+          </div>
+        `;
+      } else {
+        listEl.innerHTML = emps.map((emp, idx) => `
+          <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-7 h-7 rounded-full ${theme.badge} font-extrabold text-xs flex items-center justify-center shrink-0">
+                  ${idx + 1}
+                </div>
+                <div class="min-w-0">
+                  <div class="flex items-center flex-wrap gap-1.5">
+                    ${emp.rank ? `<span class="text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-slate-800 text-amber-300 shrink-0">${escapeHtml(emp.rank)}</span>` : ''}
+                    <span class="text-sm font-extrabold text-slate-900">${escapeHtml(emp.name)}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            ${emp.aliases ? `<div class="text-[11px] text-slate-500 pr-9"><span class="font-bold">يُعرف بـ:</span> ${escapeHtml(emp.aliases)}</div>` : ''}
+            ${emp.note ? `<div class="text-[11px] text-amber-800 bg-amber-50/90 rounded-lg px-2 py-1 mr-9 font-semibold">📝 ${escapeHtml(emp.note)}</div>` : ''}
+          </div>
+        `).join('');
+      }
+
+      document.getElementById('roomViewModal').classList.remove('hidden');
+    }
+
+    function switchToEditCurrentRoom() {
+      closeModal('roomViewModal');
+      if (!appState.isEditMode) {
+        toggleEditMode();
+      }
+      if (appState.editingCellKey) {
+        openRoomEditModal(appState.editingCellKey);
+      }
+    }
+
+    function renderIconPicker(selectedIcon) {
+      const container = document.getElementById('iconPickerContainer');
+      if (!container) return;
+      container.innerHTML = ICON_OPTIONS.map(opt => {
+        const isSelected = opt.icon === selectedIcon;
+        return `
+          <button
+            type="button"
+            onclick="selectCellIcon('${opt.icon}', '${opt.defaultName}', ${opt.neutral})"
+            class="px-2.5 py-1.5 rounded-xl text-xs font-bold border transition flex items-center gap-1 ${
+              isSelected
+                ? 'bg-slate-900 text-white border-slate-900 shadow-xs'
+                : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+            }"
+          >
+            ${opt.icon ? `<span>${opt.icon}</span>` : ''}
+            <span>${opt.label}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectCellIcon(icon, defaultName = '', isNeutral = false) {
+      appState.draftCell.icon = icon;
+      const nameInput = document.getElementById('editRoomName');
+      if (nameInput && defaultName) {
+        const currentVal = nameInput.value.trim();
+        const isAutoName = ICON_OPTIONS.some(o => o.defaultName && o.defaultName === currentVal);
+        if (!currentVal || isAutoName) {
+          nameInput.value = defaultName;
+          appState.draftCell.name = defaultName;
+        }
+      }
+      if (isNeutral) {
+        selectRoomColor('slate');
+      } else if (appState.draftCell.color === 'slate' && icon) {
+        selectRoomColor('blue');
+      }
+      renderIconPicker(icon);
+    }
+
+    // إدارة حالة جهات الغرفة الأربع (عادي -> باب -> مقفول)
+    const SIDE_LABELS = { top: 'أعلى', bottom: 'أسفل', right: 'يمين', left: 'يسار' };
+
+    function cycleSideState(side) {
+      if (!appState.draftCell.sides) {
+        appState.draftCell.sides = { top: 'normal', bottom: 'normal', right: 'normal', left: 'normal' };
+      }
+      const order = ['normal', 'door', 'wall'];
+      const current = appState.draftCell.sides[side] || 'normal';
+      const next = order[(order.indexOf(current) + 1) % order.length];
+      appState.draftCell.sides[side] = next;
+      renderSidesEditor();
+    }
+
+    function renderSidesEditor() {
+      const sides = appState.draftCell.sides || { top: 'normal', bottom: 'normal', right: 'normal', left: 'normal' };
+      ['top', 'bottom', 'right', 'left'].forEach(side => {
+        const btn = document.getElementById(`sideBtn-${side}`);
+        if (!btn) return;
+        const state = sides[side] || 'normal';
+        const dirName = SIDE_LABELS[side];
+        if (state === 'door') {
+          btn.className = 'w-full py-1.5 px-2 rounded-xl border-2 border-emerald-500 bg-emerald-50 text-emerald-900 text-[11px] font-extrabold transition text-center';
+          btn.textContent = `🚪 باب (${dirName})`;
+        } else if (state === 'wall') {
+          btn.className = 'w-full py-1.5 px-2 rounded-xl border-2 border-slate-800 bg-slate-800 text-white text-[11px] font-extrabold transition text-center';
+          btn.textContent = `🧱 مقفول (${dirName})`;
+        } else {
+          btn.className = 'w-full py-1.5 px-2 rounded-xl border border-slate-300 bg-white text-slate-600 hover:bg-slate-100 text-[11px] font-bold transition text-center';
+          btn.textContent = `${dirName}: عادي`;
+        }
+      });
+    }
+
+    function openRoomEditModal(key) {
+      const floor = getActiveFloor();
+      const existing = floor.cells[key];
+
+      appState.editingCellKey = key;
+      appState.draftCell = existing
+        ? JSON.parse(JSON.stringify(existing))
+        : { icon: '🏢', name: '', code: '', color: 'blue', colSpan: 1, rowSpan: 1, note: '', sides: { top: 'normal', bottom: 'normal', right: 'normal', left: 'normal' }, employees: [] };
+
+      if (!appState.draftCell.employees) appState.draftCell.employees = [];
+      if (!appState.draftCell.sides) appState.draftCell.sides = { top: 'normal', bottom: 'normal', right: 'normal', left: 'normal' };
+
+      document.getElementById('editModalTitle').textContent = existing ? 'تعديل بيانات المكان' : 'إضافة مكان جديد للخريطة';
+      document.getElementById('editRoomName').value = appState.draftCell.name || '';
+      document.getElementById('editRoomCode').value = appState.draftCell.code || '';
+      document.getElementById('editRoomNote').value = appState.draftCell.note || '';
+      document.getElementById('editRoomColSpan').value = String(appState.draftCell.colSpan || 1);
+      document.getElementById('editRoomRowSpan').value = String(appState.draftCell.rowSpan || 1);
+
+      document.getElementById('newEmpRankInput').value = '';
+      document.getElementById('newEmpNameInput').value = '';
+      document.getElementById('newEmpAliasesInput').value = '';
+      document.getElementById('newEmpNoteInput').value = '';
+
+      document.getElementById('deleteCellBtn').classList.toggle('hidden', !existing);
+      document.getElementById('startMoveCellBtn').classList.toggle('hidden', !existing);
+
+      renderIconPicker(appState.draftCell.icon || '');
+      renderSidesEditor();
+      selectRoomColor(appState.draftCell.color || 'blue');
+      renderEditEmployeesList();
+
+      document.getElementById('roomEditModal').classList.remove('hidden');
+    }
+
+    function selectRoomColor(color) {
+      appState.draftCell.color = color;
+      document.querySelectorAll('.color-btn').forEach(btn => {
+        const isSelected = btn.dataset.color === color;
+        btn.classList.toggle('ring-2', isSelected);
+        btn.classList.toggle('ring-slate-900', isSelected);
+        btn.classList.toggle('scale-110', isSelected);
+      });
+    }
+
+    function addEmployeeToDraft() {
+      const rankInput = document.getElementById('newEmpRankInput');
+      const nameInput = document.getElementById('newEmpNameInput');
+      const aliasesInput = document.getElementById('newEmpAliasesInput');
+      const noteInput = document.getElementById('newEmpNoteInput');
+
+      const rank = rankInput.value.trim();
+      const name = nameInput.value.trim();
+      const aliases = aliasesInput.value.trim();
+      const note = noteInput.value.trim();
+
+      if (!name) {
+        showToast('اكتب الاسم أولاً', '⚠️');
+        nameInput.focus();
+        return;
+      }
+
+      appState.draftCell.employees.push({
+        id: 'emp-' + Date.now() + '-' + Math.random().toString(36).substr(2, 4),
+        rank,
+        name,
+        aliases,
+        note
+      });
+
+      rankInput.value = '';
+      nameInput.value = '';
+      aliasesInput.value = '';
+      noteInput.value = '';
+      nameInput.focus();
+      renderEditEmployeesList();
+    }
+
+    function removeDraftEmployee(empIndex) {
+      appState.draftCell.employees.splice(empIndex, 1);
+      renderEditEmployeesList();
+    }
+
+    // نقل فرد مباشرة إلى غرفة أخرى في أي دور
+    function moveEmployeeToRoom(empIndex, targetValue) {
+      if (!targetValue) return;
+      const [targetFloorId, targetCellKey] = targetValue.split('::');
+      const targetFloor = appState.floors.find(f => f.id === targetFloorId);
+      if (!targetFloor || !targetFloor.cells[targetCellKey]) return;
+
+      const emp = appState.draftCell.employees[empIndex];
+      if (!emp) return;
+
+      if (!targetFloor.cells[targetCellKey].employees) {
+        targetFloor.cells[targetCellKey].employees = [];
+      }
+      targetFloor.cells[targetCellKey].employees.push(emp);
+      appState.draftCell.employees.splice(empIndex, 1);
+
+      const currentFloor = getActiveFloor();
+      currentFloor.cells[appState.editingCellKey] = JSON.parse(JSON.stringify(appState.draftCell));
+      saveStateToStorage();
+      renderEditEmployeesList();
+      renderFloorGrid();
+      showToast(`تم نقل "${emp.name}" إلى ${targetFloor.cells[targetCellKey].name}`, '🚚');
+    }
+
+    function renderEditEmployeesList() {
+      const container = document.getElementById('editEmployeesList');
+      const emps = appState.draftCell.employees || [];
+
+      if (emps.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-400 text-center py-3">لم يتم إضافة أسماء لهذا المكان بعد</p>`;
+        return;
+      }
+
+      const otherRooms = [];
+      appState.floors.forEach(fl => {
+        Object.entries(fl.cells || {}).forEach(([cKey, cVal]) => {
+          if (!(fl.id === appState.activeFloorId && cKey === appState.editingCellKey)) {
+            otherRooms.push({
+              value: `${fl.id}::${cKey}`,
+              label: `${fl.name} - ${cVal.name}${cVal.code ? ` (${cVal.code})` : ''}`
+            });
+          }
+        });
+      });
+
+      container.innerHTML = emps.map((emp, idx) => `
+        <div class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+          <div class="min-w-0 flex-1">
+            <div class="text-xs font-extrabold text-slate-800 truncate">
+              ${emp.rank ? `<span class="text-amber-700">[${escapeHtml(emp.rank)}]</span> ` : ''}${escapeHtml(emp.name)}
+            </div>
+            ${emp.aliases ? `<div class="text-[10px] text-slate-500 truncate">ألقاب: ${escapeHtml(emp.aliases)}</div>` : ''}
+            ${emp.note ? `<div class="text-[10px] text-amber-700 truncate">📝 ${escapeHtml(emp.note)}</div>` : ''}
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            ${otherRooms.length > 0 ? `
+              <select onchange="moveEmployeeToRoom(${idx}, this.value)" title="نقل لمكان آخر" class="text-[11px] bg-white border border-slate-300 rounded-lg px-1.5 py-1 text-slate-700 max-w-[110px]">
+                <option value="">نقل إلى...</option>
+                ${otherRooms.map(r => `<option value="${r.value}">${escapeHtml(r.label)}</option>`).join('')}
+              </select>
+            ` : ''}
+            <button type="button" onclick="removeDraftEmployee(${idx})" class="p-1.5 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 text-xs font-bold" title="حذف">✕</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function saveRoomChanges() {
+      const name = document.getElementById('editRoomName').value.trim();
+      const code = document.getElementById('editRoomCode').value.trim();
+      const note = document.getElementById('editRoomNote').value.trim();
+      const colSpan = parseInt(document.getElementById('editRoomColSpan').value, 10) || 1;
+      const rowSpan = parseInt(document.getElementById('editRoomRowSpan').value, 10) || 1;
+
+      if (!name) {
+        showToast('من فضلك اكتب اسم الغرفة أو المكان', '⚠️');
+        document.getElementById('editRoomName').focus();
+        return;
+      }
+
+      const floor = getActiveFloor();
+      const [r0, c0] = appState.editingCellKey.split('-').map(Number);
+
+      // التحقق من عدم تداخل المربعات المدمجة مع أي مكان مجاور
+      const placementCheck = canPlaceCellAt(floor, r0, c0, colSpan, rowSpan, appState.editingCellKey);
+      if (!placementCheck.ok) {
+        showToast(placementCheck.reason, '⚠️');
+        return;
+      }
+
+      // إضافة أي فرد مكتوب في الخانات ولم يُضغط على زر الإضافة
+      const pendingEmp = document.getElementById('newEmpNameInput').value.trim();
+      if (pendingEmp) {
+        appState.draftCell.employees.push({
+          id: 'emp-' + Date.now(),
+          rank: document.getElementById('newEmpRankInput').value.trim(),
+          name: pendingEmp,
+          aliases: document.getElementById('newEmpAliasesInput').value.trim(),
+          note: document.getElementById('newEmpNoteInput').value.trim()
+        });
+      }
+
+      appState.draftCell.name = name;
+      appState.draftCell.code = code;
+      appState.draftCell.note = note;
+      appState.draftCell.colSpan = colSpan;
+      appState.draftCell.rowSpan = rowSpan;
+
+      floor.cells[appState.editingCellKey] = appState.draftCell;
+
+      saveStateToStorage();
+      closeModal('roomEditModal');
+      renderFloorGrid();
+      showToast('تم حفظ بيانات المكان بنجاح', '✅');
+    }
+
+    function deleteCurrentCell() {
+      showConfirm('مسح المكان', 'هل تريد مسح هذه الغرفة/الخانة من خريطة الدور؟', () => {
+        const floor = getActiveFloor();
+        delete floor.cells[appState.editingCellKey];
+        saveStateToStorage();
+        closeModal('roomEditModal');
+        renderFloorGrid();
+        showToast('تم مسح الخانة', '🗑️');
+      });
+    }
+
+    function initiateMoveCell() {
+      appState.movingFromCellKey = appState.editingCellKey;
+      closeModal('roomEditModal');
+      document.getElementById('moveCellBanner').classList.remove('hidden');
+      renderFloorGrid();
+    }
+
+    function cancelMoveCell() {
+      appState.movingFromCellKey = null;
+      document.getElementById('moveCellBanner').classList.add('hidden');
+      renderFloorGrid();
+    }
+
+    // ==================== إدارة الأدوار (إضافة / تعديل / حذف) ====================
+    function addNewFloor() {
+      const nextNum = appState.floors.length + 1;
+      const newFloor = {
+        id: 'floor-' + Date.now(),
+        name: `الدور ${nextNum}`,
+        cols: 5,
+        rows: 6,
+        cells: {
+          '0-2': { icon: '🪜', name: 'السلم', color: 'slate', colSpan: 1, rowSpan: 1, employees: [] },
+          '1-2': { icon: '↔️', name: 'طرقة', color: 'slate', colSpan: 1, rowSpan: 2, employees: [] }
+        }
+      };
+      appState.floors.push(newFloor);
+      appState.activeFloorId = newFloor.id;
+      saveStateToStorage();
+      renderAll();
+      showToast(`تم إضافة "${newFloor.name}"`, '🏢');
+    }
+
+    function openFloorSettingsModal() {
+      const floor = getActiveFloor();
+      document.getElementById('floorNameInput').value = floor.name;
+      document.getElementById('floorColsInput').value = String(floor.cols);
+      document.getElementById('floorRowsInput').value = String(floor.rows);
+      document.getElementById('floorSettingsModal').classList.remove('hidden');
+    }
+
+    function saveFloorSettings() {
+      const floor = getActiveFloor();
+      const newName = document.getElementById('floorNameInput').value.trim();
+      if (!newName) {
+        showToast('اكتب اسم الدور', '⚠️');
+        return;
+      }
+      const rawCols = parseInt(document.getElementById('floorColsInput').value, 10);
+      const rawRows = parseInt(document.getElementById('floorRowsInput').value, 10);
+      if (isNaN(rawCols) || rawCols < 1 || rawCols > 20 || isNaN(rawRows) || rawRows < 1 || rawRows > 40) {
+        showToast('أدخل عدداً صحيحاً للأعمدة (1-20) والصفوف (1-40)', '⚠️');
+        return;
+      }
+      const newCols = rawCols;
+      const newRows = rawRows;
+
+      // ضبط أبعاد الخلايا المدمجة تلقائياً إذا تم تصغير حجم الدور
+      Object.entries(floor.cells || {}).forEach(([key, cell]) => {
+        const [r, c] = key.split('-').map(Number);
+        if (r < newRows && c < newCols) {
+          cell.colSpan = Math.min(cell.colSpan || 1, newCols - c);
+          cell.rowSpan = Math.min(cell.rowSpan || 1, newRows - r);
+        }
+      });
+
+      floor.name = newName;
+      floor.cols = newCols;
+      floor.rows = newRows;
+      saveStateToStorage();
+      closeModal('floorSettingsModal');
+      renderAll();
+      showToast('تم تحديث إعدادات الدور', '✅');
+    }
+
+    function deleteCurrentFloor() {
+      if (appState.floors.length <= 1) {
+        showToast('لا يمكن حذف الدور الوحيد في المبنى', '⚠️');
+        return;
+      }
+      const floor = getActiveFloor();
+      showConfirm('حذف الدور', `هل أنت متأكد من حذف "${floor.name}" بالكامل؟`, () => {
+        appState.floors = appState.floors.filter(f => f.id !== floor.id);
+        appState.activeFloorId = appState.floors[0].id;
+        saveStateToStorage();
+        closeModal('floorSettingsModal');
+        renderAll();
+        showToast('تم حذف الدور', '🗑️');
+      });
+    }
+
+    // ==================== محرك البحث الفوري وتطبيع الحروف العربية ====================
+    function normalizeArabic(text) {
+      if (!text) return '';
+      return text
+        .toString()
+        .trim()
+        .toLowerCase()
+        .replace(/[أإآٱ]/g, 'ا')
+        .replace(/ة/g, 'ه')
+        .replace(/ى/g, 'ي')
+        .replace(/[\u064B-\u065F]/g, '') // إزالة التشكيل
+        .replace(/\s+/g, ' ');
+    }
+
+    function handleGlobalSearch(query) {
+      const dropdown = document.getElementById('searchResultsDropdown');
+      const clearBtn = document.getElementById('clearSearchBtn');
+      const normQuery = normalizeArabic(query);
+
+      clearBtn.classList.toggle('hidden', !query.trim());
+
+      if (!normQuery) {
+        dropdown.classList.add('hidden');
+        return;
+      }
+
+      const matches = [];
+
+      appState.floors.forEach(floor => {
+        Object.entries(floor.cells || {}).forEach(([cellKey, cell]) => {
+          const normRoomName = normalizeArabic(cell.name);
+          const normRoomCode = normalizeArabic(cell.code || '');
+          const normRoomNote = normalizeArabic(cell.note || '');
+
+          // مطابقة باسم الغرفة أو كودها أو ملاحظتها
+          if (
+            normRoomName.includes(normQuery) ||
+            (normRoomCode && normRoomCode.includes(normQuery)) ||
+            (normRoomNote && normRoomNote.includes(normQuery))
+          ) {
+            matches.push({
+              type: 'room',
+              icon: cell.icon || '🏢',
+              title: cell.name,
+              subtitle: `${floor.name}${cell.code ? ` • رقم ${cell.code}` : ''} (${(cell.employees || []).length} أفراد)`,
+              floorId: floor.id,
+              cellKey
+            });
+          }
+
+          // مطابقة بالاسم أو الرتبة أو الألقاب/الاختصارات أو الملاحظة
+          (cell.employees || []).forEach(emp => {
+            const normEmpName = normalizeArabic(emp.name);
+            const normEmpRank = normalizeArabic(emp.rank || '');
+            const normEmpAliases = normalizeArabic(emp.aliases || '');
+            const normEmpNote = normalizeArabic(emp.note || '');
+            const combinedPersonText = `${normEmpRank} ${normEmpName} ${normEmpAliases} ${normEmpNote}`;
+
+            if (combinedPersonText.includes(normQuery)) {
+              matches.push({
+                type: 'employee',
+                icon: '👤',
+                rank: emp.rank || '',
+                title: emp.name,
+                subtitle: `${floor.name} — ${cell.name}${cell.code ? ` (${cell.code})` : ''}`,
+                floorId: floor.id,
+                cellKey
+              });
+            }
+          });
+        });
+      });
+
+      if (matches.length === 0) {
+        dropdown.innerHTML = `<div class="p-4 text-center text-xs text-slate-500 font-bold">لا توجد نتائج مطابقة لـ "${escapeHtml(query)}"</div>`;
+      } else {
+        dropdown.innerHTML = matches.slice(0, 20).map(m => `
+          <button onclick="navigateToSearchResult('${m.floorId}', '${m.cellKey}')" class="w-full text-right px-4 py-3 hover:bg-amber-50 transition flex items-center justify-between gap-2">
+            <div>
+              <div class="text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
+                <span>${escapeHtml(m.icon)}</span>
+                ${m.rank ? `<span class="text-[11px] font-bold px-1.5 py-0.5 rounded bg-slate-800 text-amber-300">${escapeHtml(m.rank)}</span>` : ''}
+                <span>${escapeHtml(m.title)}</span>
+              </div>
+              <div class="text-xs text-slate-600 font-semibold mt-0.5">${escapeHtml(m.subtitle)}</div>
+            </div>
+            <span class="text-xs font-bold text-amber-600 shrink-0">عرض ←</span>
+          </button>
+        `).join('');
+      }
+
+      dropdown.classList.remove('hidden');
+    }
+
+    function navigateToSearchResult(floorId, cellKey) {
+      document.getElementById('searchResultsDropdown').classList.add('hidden');
+      appState.activeFloorId = floorId;
+      appState.highlightedCellKey = cellKey;
+      renderAll();
+
+      // التمرير للغرفة المستهدفة وإبرازها
+      setTimeout(() => {
+        const targetEl = document.querySelector(`[data-cell-key="${cellKey}"]`);
+        if (targetEl) {
+          targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }, 80);
+    }
+
+    function clearSearch() {
+      const input = document.getElementById('globalSearchInput');
+      input.value = '';
+      document.getElementById('clearSearchBtn').classList.add('hidden');
+      document.getElementById('searchResultsDropdown').classList.add('hidden');
+      appState.highlightedCellKey = null;
+      renderFloorGrid();
+    }
+
+    // إغلاق قائمة البحث عند الضغط خارجها
+    document.addEventListener('click', (e) => {
+      const searchInput = document.getElementById('globalSearchInput');
+      const dropdown = document.getElementById('searchResultsDropdown');
+      if (!searchInput.contains(e.target) && !dropdown.contains(e.target)) {
+        dropdown.classList.add('hidden');
+      }
+    });
+
+    // ==================== ميزة فرز كشف الأسماء (Batch List Sorter) ====================
+    function openBatchModal() {
+      document.getElementById('batchSorterModal').classList.remove('hidden');
+    }
+
+    function fillSampleBatchList() {
+      document.getElementById('batchNamesTextarea').value =
+        "عميد أحمد محمود\nأبو نبيل\nمحمد ابراهيم\nخالد عبد الرحمن\nالنظم\nمحمود السيد (غير مسجل)";
+    }
+
+    function resetBatchView() {
+      document.getElementById('batchInputSection').classList.remove('hidden');
+      document.getElementById('batchResultsSection').classList.add('hidden');
+    }
+
+    function processBatchList() {
+      const rawText = document.getElementById('batchNamesTextarea').value;
+      const lines = rawText
+        .split(/\r?\n/)
+        .map(l => l.replace(/^[\d\-\.\*\•\)\s]+/, '').trim())
+        .filter(l => l.length > 0);
+
+      if (lines.length === 0) {
+        showToast('اكتب أو الصق قائمة أسماء أولاً', '⚠️');
+        return;
+      }
+
+      // فهرسة كل الأفراد (بالاسم والرتبة والألقاب) والغرف
+      const directoryEntries = [];
+      appState.floors.forEach((floor, fIdx) => {
+        Object.entries(floor.cells || {}).forEach(([cellKey, cell]) => {
+          directoryEntries.push({
+            kind: 'room',
+            searchBlob: normalizeArabic(`${cell.name} ${cell.code || ''} ${cell.note || ''}`),
+            normName: normalizeArabic(cell.name),
+            displayName: cell.name,
+            rank: '',
+            floorId: floor.id,
+            floorName: floor.name,
+            floorOrder: fIdx,
+            cellKey,
+            roomName: cell.name,
+            roomCode: cell.code || ''
+          });
+
+          (cell.employees || []).forEach(emp => {
+            const aliasList = (emp.aliases || '')
+              .split(/[,،\-\/]/)
+              .map(a => normalizeArabic(a))
+              .filter(Boolean);
+
+            directoryEntries.push({
+              kind: 'employee',
+              searchBlob: normalizeArabic(`${emp.rank || ''} ${emp.name} ${emp.aliases || ''}`),
+              normName: normalizeArabic(emp.name),
+              aliasList,
+              displayName: emp.name,
+              rank: emp.rank || '',
+              floorId: floor.id,
+              floorName: floor.name,
+              floorOrder: fIdx,
+              cellKey,
+              roomName: cell.name,
+              roomCode: cell.code || ''
+            });
+          });
+        });
+      });
+
+      const groupedByFloor = {};
+      const unmatched = [];
+
+      lines.forEach((line, idx) => {
+        const normLine = normalizeArabic(line);
+        const found = directoryEntries.find(entry =>
+          entry.normName === normLine ||
+          entry.searchBlob.includes(normLine) ||
+          (entry.aliasList && entry.aliasList.some(al => al === normLine || (al.length >= 3 && normLine.includes(al)))) ||
+          (normLine.length >= 4 && normLine.includes(entry.normName))
+        );
+
+        if (found) {
+          if (!groupedByFloor[found.floorId]) {
+            groupedByFloor[found.floorId] = {
+              floorId: found.floorId,
+              floorName: found.floorName,
+              floorOrder: found.floorOrder,
+              items: []
+            };
+          }
+          groupedByFloor[found.floorId].items.push({
+            batchItemId: `batch-${idx}-${normLine}`,
+            queryText: line,
+            matchedName: found.displayName,
+            rank: found.rank,
+            roomName: found.roomName,
+            roomCode: found.roomCode,
+            cellKey: found.cellKey,
+            floorId: found.floorId
+          });
+        } else {
+          unmatched.push(line);
+        }
+      });
+
+      renderBatchResults(Object.values(groupedByFloor).sort((a, b) => a.floorOrder - b.floorOrder), unmatched);
+    }
+
+    function renderBatchResults(floorGroups, unmatched) {
+      document.getElementById('batchInputSection').classList.add('hidden');
+      document.getElementById('batchResultsSection').classList.remove('hidden');
+
+      const container = document.getElementById('batchGroupedContainer');
+      let totalMatched = 0;
+      floorGroups.forEach(g => totalMatched += g.items.length);
+
+      if (floorGroups.length === 0) {
+        container.innerHTML = `<div class="p-4 text-center text-xs font-bold text-slate-500 bg-slate-50 rounded-2xl">لم يتم العثور على أي اسم من القائمة في الخريطة الحالية</div>`;
+      } else {
+        container.innerHTML = floorGroups.map(group => `
+          <div class="border border-slate-200 rounded-2xl overflow-hidden">
+            <div class="bg-slate-800 text-white px-3.5 py-2 flex items-center justify-between">
+              <span class="text-xs font-extrabold">🏢 ${escapeHtml(group.floorName)}</span>
+              <span class="text-[11px] bg-amber-500 text-slate-950 font-extrabold px-2 py-0.5 rounded-full">${group.items.length} أسماء</span>
+            </div>
+            <div class="divide-y divide-slate-100 bg-white">
+              ${group.items.map(item => {
+                const isDone = appState.deliveredBatchIds.has(item.batchItemId);
+                return `
+                  <div class="p-3 flex items-center justify-between gap-2 ${isDone ? 'bg-emerald-50/60' : ''}">
+                    <label class="flex items-center gap-2.5 cursor-pointer flex-1 min-w-0">
+                      <input type="checkbox" ${isDone ? 'checked' : ''} onchange="toggleBatchDelivered('${item.batchItemId}')" class="w-5 h-5 rounded-lg accent-emerald-600 shrink-0" />
+                      <div class="min-w-0">
+                        <div class="text-xs font-extrabold ${isDone ? 'line-through text-slate-400' : 'text-slate-900'} truncate">
+                          ${item.rank ? `<span class="text-amber-700">[${escapeHtml(item.rank)}]</span> ` : ''}${escapeHtml(item.matchedName)}
+                        </div>
+                        <div class="text-[11px] text-slate-600 font-semibold truncate">
+                          📍 ${escapeHtml(item.roomName)} ${item.roomCode ? `(رقم ${escapeHtml(item.roomCode)})` : ''}
+                        </div>
+                      </div>
+                    </label>
+                    <button onclick="jumpFromBatchToMap('${item.floorId}', '${item.cellKey}')" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-amber-100 text-slate-700 hover:text-amber-900 text-[11px] font-bold shrink-0">
+                      الخريطة 🗺️
+                    </button>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `).join('');
+      }
+
+      const unmatchedBox = document.getElementById('batchUnmatchedContainer');
+      const unmatchedList = document.getElementById('batchUnmatchedList');
+      if (unmatched.length > 0) {
+        unmatchedList.innerHTML = unmatched.map(u => `<li>${escapeHtml(u)}</li>`).join('');
+        unmatchedBox.classList.remove('hidden');
+      } else {
+        unmatchedBox.classList.add('hidden');
+      }
+
+      updateBatchProgressCounter(totalMatched);
+    }
+
+    function toggleBatchDelivered(batchItemId) {
+      if (appState.deliveredBatchIds.has(batchItemId)) {
+        appState.deliveredBatchIds.delete(batchItemId);
+      } else {
+        appState.deliveredBatchIds.add(batchItemId);
+      }
+      processBatchList();
+    }
+
+    function updateBatchProgressCounter(total) {
+      const doneCount = document.querySelectorAll('#batchGroupedContainer input[type="checkbox"]:checked').length;
+      document.getElementById('batchProgressText').textContent = `تم تسليم ${doneCount} من ${total}`;
+    }
+
+    function jumpFromBatchToMap(floorId, cellKey) {
+      closeModal('batchSorterModal');
+      navigateToSearchResult(floorId, cellKey);
+    }
+
+    // ==================== النسخ الاحتياطي والمشاركة والتهيئة ====================
+    function openBackupModal() {
+      document.getElementById('importJsonTextarea').value = '';
+      document.getElementById('backupModal').classList.remove('hidden');
+    }
+
+    function downloadBackupFile() {
+      const dataStr = JSON.stringify({
+        floors: appState.floors,
+        activeFloorId: appState.activeFloorId,
+        exportedAt: new Date().toISOString()
+      }, null, 2);
+
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `خريطة_المبنى_الاداري_${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('تم تحميل ملف النسخة الاحتياطية', '📥');
+    }
+
+    function copyBackupText() {
+      const dataStr = JSON.stringify({
+        floors: appState.floors,
+        activeFloorId: appState.activeFloorId
+      });
+      const tempArea = document.createElement('textarea');
+      tempArea.value = dataStr;
+      document.body.appendChild(tempArea);
+      tempArea.select();
+      document.execCommand('copy');
+      document.body.removeChild(tempArea);
+      showToast('تم نسخ كود الخريطة! يمكنك لصقه في واتساب', '📋');
+    }
+
+    function importFromFile(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        applyImportedJson(e.target.result);
+      };
+      reader.readAsText(file);
+    }
+
+    function importFromText() {
+      const raw = document.getElementById('importJsonTextarea').value.trim();
+      if (!raw) {
+        showToast('الصق كود البيانات أولاً', '⚠️');
+        return;
+      }
+      applyImportedJson(raw);
+    }
+
+    function applyImportedJson(jsonString) {
+      try {
+        const parsed = JSON.parse(jsonString);
+        if (!parsed || !Array.isArray(parsed.floors) || parsed.floors.length === 0) {
+          throw new Error('Invalid format');
+        }
+        appState.floors = parsed.floors;
+        appState.activeFloorId = parsed.activeFloorId || parsed.floors[0].id;
+        saveStateToStorage();
+        closeModal('backupModal');
+        renderAll();
+        showToast('تم استيراد الخريطة بنجاح!', '🎉');
+      } catch (err) {
+        showToast('صيغة البيانات غير صحيحة، تأكد من نسخ الكود بالكامل', '❌');
+      }
+    }
+
+    function startFreshEmptyMap() {
+      showConfirm(
+        'بدء خريطة فارغة',
+        'سيتم مسح جميع الأدوار والأسماء الحالية لتبدأ من الصفر بالدور الأول فارغاً. هل أنت متأكد؟',
+        () => {
+          appState.floors = [
+            {
+              id: 'floor-' + Date.now(),
+              name: 'الدور الأول',
+              cols: 5,
+              rows: 6,
+              cells: {
+                '0-2': { icon: '🪜', name: 'السلم', color: 'slate', colSpan: 1, rowSpan: 1, employees: [] }
+              }
+            }
+          ];
+          appState.activeFloorId = appState.floors[0].id;
+          appState.isEditMode = true;
+          saveStateToStorage();
+          closeModal('backupModal');
+          renderAll();
+          showToast('تم تجهيز خريطة فارغة، ابدأ بإضافة الغرف!', '✨');
+        }
+      );
+    }
+
+    function restoreDemoData() {
+      showConfirm(
+        'استعادة المثال التجريبي',
+        'سيتم استبدال الخريطة الحالية بالمثال التجريبي التوضيحي. هل تريد المتابعة؟',
+        () => {
+          loadDefaultData();
+          closeModal('backupModal');
+          renderAll();
+          showToast('تمت استعادة البيانات التجريبية', '🔄');
+        }
+      );
+    }
+
+    // ==================== أدوات مساعدة عامة (Modals, Toasts, Confirm, Escape) ====================
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function closeModalOnBackdrop(event, id) {
+      if (event.target.id === id) {
+        closeModal(id);
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(message, icon = '✅') {
+      const toast = document.getElementById('toastNotification');
+      document.getElementById('toastMessage').textContent = message;
+      document.getElementById('toastIcon').textContent = icon;
+      toast.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2800);
+    }
+
+    function showConfirm(title, message, onConfirm) {
+      const modal = document.getElementById('customConfirmModal');
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      modal.classList.remove('hidden');
+
+      const okBtn = document.getElementById('confirmOkBtn');
+      const cancelBtn = document.getElementById('confirmCancelBtn');
+
+      const cleanup = () => {
+        modal.classList.add('hidden');
+        okBtn.onclick = null;
+        cancelBtn.onclick = null;
+      };
+
+      okBtn.onclick = () => {
+        cleanup();
+        onConfirm();
+      };
+      cancelBtn.onclick = cleanup;
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // تشغيل التطبيق عند اكتمال تحميل الصفحة
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
